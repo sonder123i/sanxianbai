@@ -943,351 +943,6 @@ body.light footer.bottom-dock {
 
 
 /* ============================================================
-   零基础分步引导层
-   - 高亮 + 解说卡片 + 自动推进
-   - 不改变实验逻辑，只负责导航与讲解
-   ============================================================ */
-
-#g-root { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: none; }
-body.guide-on #g-root { display: block; }
-body.guide-on #mobile-toast { z-index: 86; }
-body.guide-on .hint-pill, body.guide-on #mobile-coach { display: none !important; }
-
-#btn-guide {
-  border-color: rgba(56, 189, 248, 0.42) !important;
-  color: var(--accent) !important;
-  background: var(--accent-soft) !important;
-}
-body.light #btn-guide { border-color: rgba(30, 79, 168, 0.28) !important; }
-
-/* ---------- 高亮挖孔 ---------- */
-#g-spot {
-  position: fixed; display: none; pointer-events: none;
-  border-radius: 14px;
-  transition: left .26s cubic-bezier(.22,1,.36,1), top .26s cubic-bezier(.22,1,.36,1),
-              width .26s cubic-bezier(.22,1,.36,1), height .26s cubic-bezier(.22,1,.36,1);
-  box-shadow:
-    0 0 0 9999px rgba(3, 7, 14, 0.60),
-    0 0 0 2px rgba(56, 189, 248, 0.95),
-    0 0 32px rgba(56, 189, 248, 0.35);
-}
-body.guide-soft #g-spot {
-  box-shadow:
-    0 0 0 9999px rgba(3, 7, 14, 0.30),
-    0 0 0 2px rgba(56, 189, 248, 0.8),
-    0 0 26px rgba(56, 189, 248, 0.28);
-}
-#g-spot::after {
-  content: ""; position: absolute; inset: -7px; border-radius: 20px;
-  border: 1px solid rgba(125, 211, 252, 0.55);
-  animation: g-pulse 2.1s ease-out infinite;
-}
-@keyframes g-pulse {
-  0% { transform: scale(0.985); opacity: .9; }
-  70% { transform: scale(1.06); opacity: 0; }
-  100% { transform: scale(1.06); opacity: 0; }
-}
-body.light #g-spot {
-  box-shadow:
-    0 0 0 9999px rgba(14, 25, 45, 0.42),
-    0 0 0 2px rgba(30, 79, 168, 0.9),
-    0 0 30px rgba(30, 79, 168, 0.25);
-}
-
-/* ---------- 解说卡 ---------- */
-#g-card {
-  position: fixed; z-index: 82;
-  left: 50%; margin-left: -210px; bottom: 84px;
-  width: 420px; max-height: 54vh;
-  display: flex; flex-direction: column;
-  border-radius: 18px;
-  border: 1px solid rgba(96, 165, 250, 0.34);
-  background:
-    linear-gradient(180deg, rgba(25, 39, 64, 0.985), rgba(10, 17, 30, 0.995));
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  color: var(--ink); font-family: var(--sans);
-  pointer-events: auto;
-  overflow: hidden;
-  animation: g-card-in .3s cubic-bezier(.22,1,.36,1);
-}
-@keyframes g-card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-body.light #g-card {
-  background: linear-gradient(180deg, #ffffff, #f5f8fe);
-  border-color: rgba(30, 79, 168, 0.28);
-  box-shadow: 0 24px 70px rgba(20, 30, 50, 0.22), inset 0 1px 0 #fff;
-}
-
-.g-head { padding: 14px 16px 0; flex: 0 0 auto; }
-.g-kicker {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 10px; letter-spacing: 0.12em; color: var(--accent);
-  font-weight: 800;
-}
-.g-kicker .g-num { margin-left: auto; font-family: var(--mono); letter-spacing: 0; color: var(--muted); font-weight: 700; }
-.g-exit, .g-min {
-  border: none; background: transparent; color: var(--muted);
-  font-size: 11px; font-weight: 600; cursor: pointer; padding: 2px 4px;
-  font-family: var(--sans);
-}
-.g-exit:hover, .g-min:hover { color: var(--ink); }
-.g-min { color: var(--accent); }
-
-body.guide-min #g-card .g-body,
-body.guide-min #g-card .g-live,
-body.guide-min #g-card .g-foot,
-body.guide-min #g-card .g-dots { display: none !important; }
-body.guide-min #g-card { max-height: none; }
-body.guide-min #g-card .g-head { padding-bottom: 12px; }
-.g-title { font-size: 17px; font-weight: 800; line-height: 1.35; margin: 7px 0 9px; letter-spacing: .01em; }
-.g-dots { display: flex; gap: 4px; margin-bottom: 11px; }
-.g-dot { flex: 1; height: 3px; border-radius: 3px; background: var(--border); transition: background .25s; }
-.g-dot.done { background: rgba(56, 189, 248, 0.42); }
-.g-dot.on { background: linear-gradient(90deg, #1d4ed8, #38bdf8); box-shadow: 0 0 8px rgba(56,189,248,.45); }
-
-.g-body {
-  padding: 0 16px 4px; overflow-y: auto; overscroll-behavior: contain;
-  display: flex; flex-direction: column; gap: 9px;
-  scrollbar-width: none;
-}
-.g-body::-webkit-scrollbar { width: 0; }
-.g-row { display: flex; gap: 8px; align-items: flex-start; }
-.g-tag {
-  flex: 0 0 auto; margin-top: 1px; padding: 2px 6px; border-radius: 5px;
-  font-size: 9.5px; font-weight: 800; letter-spacing: .05em; white-space: nowrap;
-}
-.g-tag.do { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-.g-tag.why { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-.g-tag.see { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-body.light .g-tag.do { background: #e6f2ff; color: #0369a1; }
-body.light .g-tag.why { background: #fef3d7; color: #a16207; }
-body.light .g-tag.see { background: #e7f8ed; color: #15803d; }
-.g-row p { margin: 0; font-size: 12.5px; line-height: 1.62; color: var(--soft); }
-.g-row p b { color: var(--ink); font-weight: 700; }
-.g-row p code {
-  font-family: var(--mono); font-size: 11.5px; color: var(--accent);
-  background: var(--accent-soft); padding: 1px 5px; border-radius: 4px;
-}
-
-.g-scroll-hint {
-  display: none; text-align: center; font-size: 9.5px; color: var(--muted);
-  letter-spacing: .05em; padding: 0 0 4px;
-}
-#g-card.g-scroll .g-scroll-hint { display: block; }
-#g-card.g-scroll .g-body {
-  -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
-}
-
-.g-live {
-  display: none; margin: 0 16px 8px; padding: 7px 10px; border-radius: 8px;
-  background: var(--accent-soft); color: var(--accent);
-  font-family: var(--mono); font-size: 11px; line-height: 1.45;
-}
-@media (max-width: 900px) { .g-live { margin: 0 14px 8px; } }
-.g-live.show { display: block; }
-.g-live.ok { background: rgba(34, 197, 94, 0.12); color: var(--ok); }
-.g-live.warn { background: rgba(245, 158, 11, 0.12); color: var(--gold); }
-
-.g-foot {
-  flex: 0 0 auto;
-  padding: 11px 16px 13px;
-  display: flex; align-items: center; gap: 8px;
-  border-top: 1px solid var(--border);
-  background: rgba(8, 14, 26, 0.35);
-}
-body.light .g-foot { background: rgba(245, 248, 253, 0.8); }
-.g-btn {
-  border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700;
-  font-family: var(--sans); cursor: pointer; transition: all .15s;
-  border: 1px solid var(--border); background: var(--panel-solid); color: var(--ink);
-  white-space: nowrap;
-}
-.g-btn:active { transform: scale(0.97); }
-.g-btn.ghost { background: transparent; color: var(--soft); }
-.g-btn.ghost:hover { color: var(--ink); border-color: var(--border-strong); }
-.g-btn.primary {
-  flex: 1; border: none; color: #fff;
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
-  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3), inset 0 1px 0 rgba(255,255,255,.2);
-}
-.g-btn.primary:active { filter: brightness(1.06); }
-.g-btn.skip {
-  flex: 0 0 auto; margin-left: auto;
-  background: transparent; color: var(--muted);
-  border: 1px solid var(--border); box-shadow: none;
-  font-weight: 600;
-}
-.g-btn[disabled] { opacity: .4; pointer-events: none; }
-.g-auto-hint {
-  font-size: 10px; color: var(--muted); text-align: center;
-  flex: 1; min-width: 0;
-}
-
-/* 完成态 */
-body.guide-finish #g-card {
-  top: 50%; bottom: auto; translate: 0 -50%;
-  max-height: 88dvh;
-  border-color: rgba(34, 197, 94, 0.4);
-  box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(34,197,94,.15), inset 0 1px 0 rgba(255,255,255,.08);
-}
-body.guide-finish #g-card .g-body { overflow-y: auto; }
-.g-done-mark {
-  width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center; margin: 2px 0 4px;
-  background: radial-gradient(circle at 35% 30%, #4ade80, #15803d);
-  color: #fff; font-size: 22px; font-weight: 800;
-  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
-  animation: g-pop .5s cubic-bezier(.22,1.4,.36,1);
-}
-@keyframes g-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-.g-summary {
-  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px;
-  margin: 2px 0 3px;
-}
-.g-sum-item {
-  border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px;
-  background: var(--panel-solid);
-}
-.g-sum-item i { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); letter-spacing: .04em; }
-.g-sum-item b { display: block; font-family: var(--mono); font-size: 13px; margin-top: 2px; }
-.g-sum-item b.ok { color: var(--ok); }
-
-/* ---------- 欢迎层 ---------- */
-#g-welcome {
-  position: fixed; inset: 0; z-index: 95;
-  display: none; align-items: center; justify-content: center;
-  padding: 18px;
-  background:
-    radial-gradient(80% 60% at 50% 20%, rgba(29, 78, 216, 0.22), transparent 60%),
-    rgba(4, 8, 15, 0.78);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-body.g-welcome-open #g-welcome { display: flex; }
-.g-w-card {
-  width: min(540px, 100%); max-height: 92dvh; overflow-y: auto;
-  border-radius: 24px;
-  border: 1px solid rgba(96, 165, 250, 0.32);
-  background:
-    linear-gradient(180deg, rgba(24, 38, 62, 0.99), rgba(9, 15, 27, 0.995));
-  box-shadow: 0 40px 110px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255,255,255,.08);
-  padding: 24px 24px 22px;
-  color: var(--ink); font-family: var(--sans);
-  position: relative;
-  animation: g-w-in .42s cubic-bezier(.22,1,.36,1);
-  scrollbar-width: none;
-}
-.g-w-card::-webkit-scrollbar { width: 0; }
-@keyframes g-w-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
-body.light .g-w-card { background: linear-gradient(180deg, #fff, #f5f8fe); border-color: rgba(30,79,168,.24); }
-.g-w-close {
-  position: absolute; top: 13px; right: 13px;
-  width: 30px; height: 30px; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--card); color: var(--muted);
-  font-size: 17px; line-height: 1; cursor: pointer;
-}
-.g-w-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
-  color: var(--accent); background: var(--accent-soft);
-  padding: 5px 9px; border-radius: 999px;
-}
-.g-w-title { font-size: 25px; line-height: 1.28; font-weight: 800; margin: 13px 0 8px; letter-spacing: -0.01em; }
-.g-w-title span { color: var(--accent); }
-.g-w-sub { font-size: 13px; line-height: 1.7; color: var(--soft); margin: 0 0 16px; }
-.g-w-path {
-  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px;
-  margin-bottom: 18px;
-}
-.g-w-path div {
-  border: 1px solid var(--border); border-radius: 12px; padding: 9px 6px;
-  background: rgba(56, 189, 248, 0.05); text-align: center;
-}
-body.light .g-w-path div { background: #f2f7ff; }
-.g-w-path em {
-  display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 5px;
-  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
-  font-style: normal; font-size: 10.5px; font-weight: 800;
-}
-.g-w-path b { display: block; font-size: 11px; font-weight: 700; }
-.g-w-path small { display: block; font-size: 9.5px; color: var(--muted); margin-top: 2px; }
-.g-w-actions { display: flex; flex-direction: column; gap: 8px; }
-.g-w-primary {
-  width: 100%; border: none; border-radius: 13px; padding: 14px;
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9); color: #fff;
-  font-size: 14.5px; font-weight: 800; font-family: var(--sans); cursor: pointer;
-  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.35), inset 0 1px 0 rgba(255,255,255,.22);
-}
-.g-w-primary:active { transform: scale(.985); filter: brightness(1.05); }
-.g-w-primary:focus, .g-w-secondary:focus, .g-btn:focus, .g-exit:focus, .g-w-close:focus { outline: none; }
-.g-w-primary:focus-visible, .g-w-secondary:focus-visible, .g-btn:focus-visible {
-  outline: 2px solid rgba(56, 189, 248, .55); outline-offset: 2px;
-}
-.g-w-secondary {
-  width: 100%; border: 1px solid var(--border); border-radius: 13px; padding: 11px;
-  background: transparent; color: var(--soft);
-  font-size: 12.5px; font-weight: 700; font-family: var(--sans); cursor: pointer;
-}
-.g-w-note { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin: 13px 0 0; text-align: center; }
-
-/* ---------- 手机 ---------- */
-@media (min-width: 901px) {
-  body.guide-modal #g-card { top: 84px; bottom: auto; }
-}
-
-@media (max-width: 900px) and (orientation: portrait) {
-  body.guide-bottom #g-card {
-    top: auto;
-    bottom: calc(var(--m-dock-h, 64px) + var(--m-peek-h, 60px) + var(--m-safe-b, 0px) + 12px);
-  }
-}
-
-@media (max-width: 900px) {
-  #g-card {
-    left: max(10px, calc(50% - 220px)); right: auto;
-    margin-left: 0; width: min(440px, calc(100vw - 20px));
-    top: calc(var(--m-safe-t, 0px) + 104px); bottom: auto;
-    max-height: 42vh;
-  }
-  .g-head { padding: 13px 14px 0; }
-  .g-body { padding: 0 14px 4px; }
-  .g-title { font-size: 16px; }
-  .g-row p { font-size: 12.5px; }
-  .g-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
-  .g-btn { padding: 10px 11px; }
-  .g-w-card { padding: 20px 18px 18px; border-radius: 22px; }
-  .g-w-title { font-size: 22px; }
-  .g-w-sub { font-size: 12.5px; }
-  .g-w-path { gap: 6px; }
-  .g-w-path b { font-size: 10.5px; }
-  .g-w-path small { display: none; }
-  .g-summary { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
-  #g-card {
-    left: 10px; right: auto; width: min(380px, 46vw);
-    top: calc(var(--m-safe-t, 0px) + 64px); bottom: auto;
-    max-height: calc(100dvh - 138px);
-  }
-  .g-w-card { width: min(560px, 100%); }
-  .g-w-title { font-size: 20px; }
-  .g-w-path { display: none; }
-  .g-w-sub { margin-bottom: 10px; }
-}
-
-@media (max-width: 360px) {
-  .g-w-title { font-size: 20px; }
-  .g-w-path em { width: 20px; height: 20px; }
-  .g-row p { font-size: 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #g-card, .g-w-card, .g-done-mark { animation: none; }
-  #g-spot::after { animation: none; }
-}
-
-
-/* ============================================================
    THE MASSES' TRAVELS 视觉语言移植
    —— 钴蓝 / 纸白 / 半调网点 / 套印错位 / 技术图纸 / 编辑排版
    ============================================================ */
@@ -2080,6 +1735,258 @@ body.light #mobile-toast { background: #11151c; border-color: var(--blue-ink); b
   body.light .g-w-actions { flex-direction: row; align-items: stretch; gap: 10px; }
   body.light .g-w-primary { width: 300px; }
   body.light .g-w-secondary { width: auto; padding: 11px 22px; }
+}
+
+
+/* 手机引导：默认不自动弹；手动进入时压缩卡片，避免盖住底部抽屉 */
+@media (max-width: 900px) {
+  body.guide-on { --m-sheet-h: min(38vh, 380px); }
+  #g-card { max-height: 32vh; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  body.guide-on { --m-sheet-h: 36vh; }
+  #g-card { max-height: 30vh; }
+}
+
+
+/* ============================================================
+   实验挑战：可玩性层
+   —— 随机试样 / 评分 / 星级 / 最佳记录 / 成就
+   —— 不做教程，不自动弹窗，不盖住实验控件
+   ============================================================ */
+
+body.light #btn-play {
+  border-color: rgba(11, 70, 214, 0.42) !important;
+  color: var(--blue-ink) !important;
+  background: transparent !important;
+}
+body.light #btn-play::before { content: "★ "; }
+body.light #btn-play.on { background: var(--accent-soft) !important; }
+
+/* ---------- 右侧面板里的进行中卡片 ---------- */
+.play-card {
+  display: none;
+  flex-direction: column; gap: 8px;
+  border-left: 2px solid var(--blue-ink) !important;
+  padding-left: 9px !important;
+}
+.play-card.on { display: flex; }
+.play-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--mono); font-size: 8px; letter-spacing: .12em;
+  color: var(--blue-ink);
+}
+.play-clock { color: var(--ink); font-size: 11px; letter-spacing: .04em; }
+.play-mode-name { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.2; }
+.play-goal { font-size: 10.5px; color: var(--soft); line-height: 1.55; }
+.play-goal b { color: var(--ink); }
+.play-checks { display: flex; gap: 6px; flex-wrap: wrap; }
+.play-check {
+  border: 1px solid var(--hairline); border-radius: 1px;
+  padding: 2px 6px; font-family: var(--mono); font-size: 8.5px;
+  color: var(--muted);
+}
+.play-check.ok { border-color: rgba(18,117,106,.4); color: var(--ok); }
+.play-actions { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.play-actions .btn { flex: 1; padding: 7px 8px; font-size: 10px; }
+.play-quit {
+  border: none; background: transparent; color: var(--muted);
+  font-family: var(--mono); font-size: 8px; letter-spacing: .06em;
+  cursor: pointer; padding: 4px;
+}
+.play-quit:hover { color: var(--danger); }
+.play-live-note { font-family: var(--mono); font-size: 8px; color: var(--muted); line-height: 1.5; }
+
+/* 手机抽屉顶部的挑战状态 */
+.play-sheet-chip {
+  display: none; margin-left: auto; margin-top: 6px;
+  padding: 4px 7px; border: 1px solid rgba(11,70,214,.3);
+  font-family: var(--mono); font-size: 8px; letter-spacing: .03em;
+  color: var(--blue-ink); white-space: nowrap; pointer-events: none;
+}
+body.play-on .play-sheet-chip { display: inline-block; }
+body.play-on #mobile-sheet-head .m-sheet-collapse { margin-left: 6px; }
+
+/* ---------- 挑战入口面板 ---------- */
+.play-backdrop {
+  position: fixed; inset: 0; z-index: 70;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(238, 242, 247, 0.76);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.play-backdrop.open { display: flex; }
+.play-panel {
+  width: min(760px, 100%); max-height: 90dvh; overflow-y: auto;
+  background: #f7f9fc;
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  box-shadow: 10px 10px 0 rgba(11,70,214,.12), 0 34px 90px rgba(20,30,50,.16);
+  padding: 26px 26px 22px;
+  color: var(--ink); font-family: var(--sans);
+  position: relative;
+  scrollbar-width: none;
+}
+.play-panel::-webkit-scrollbar { width: 0; }
+.play-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.play-kicker {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .16em;
+  color: var(--blue-ink); text-transform: uppercase;
+}
+.play-close {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--hairline); background: transparent;
+  color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer;
+}
+.play-title { font-family: var(--serif); font-size: 34px; font-weight: 600; line-height: 1.15; margin: 2px 0 6px; }
+.play-sub { font-size: 11.5px; color: var(--soft); line-height: 1.65; margin: 0 0 16px; max-width: 560px; }
+.play-live {
+  display: none; border: 1px solid rgba(11,70,214,.3);
+  background: rgba(11,70,214,.05);
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.play-live.on { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.play-live b { font-family: var(--mono); font-size: 11px; color: var(--blue-ink); }
+.play-live .live-clock { font-family: var(--mono); font-size: 12px; margin-left: auto; }
+.play-live .btn { padding: 6px 10px; font-size: 10px; }
+.play-modes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+.play-mode {
+  text-align: left; background: rgba(255,255,255,.55);
+  border: 1px solid var(--hairline); border-radius: 2px;
+  padding: 12px 12px 11px; cursor: pointer; color: var(--ink);
+  font-family: var(--sans); transition: all .16s; position: relative;
+}
+.play-mode:hover { border-color: rgba(11,70,214,.45); background: #fff; transform: translateY(-2px); box-shadow: 4px 4px 0 rgba(11,70,214,.08); }
+.play-mode .pm-no {
+  font-family: var(--serif); font-style: italic; font-size: 13px;
+  color: var(--blue-ink); display: block; margin-bottom: 4px;
+}
+.play-mode b { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+.play-mode p { font-size: 10px; color: var(--soft); line-height: 1.55; margin: 0 0 8px; min-height: 30px; }
+.play-mode .pm-best {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .04em;
+  color: var(--muted); display: block;
+}
+.play-mode .pm-go {
+  position: absolute; right: 10px; bottom: 10px;
+  font-family: var(--mono); font-size: 8px; color: var(--blue-ink);
+}
+.play-ach-title {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .14em;
+  color: var(--muted); margin: 18px 0 7px;
+}
+.play-ach { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; }
+.ach {
+  border: 1px solid var(--hairline); border-radius: 1px;
+  padding: 7px 5px; text-align: center; background: rgba(255,255,255,.35);
+}
+.ach i {
+  display: block; font-style: normal; font-size: 14px; color: var(--muted);
+  line-height: 1; margin-bottom: 4px;
+}
+.ach b { display: block; font-size: 8px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+.ach.ok { border-color: rgba(11,70,214,.3); background: rgba(11,70,214,.05); }
+.ach.ok i, .ach.ok b { color: var(--blue-ink); }
+.play-foot { display: flex; justify-content: flex-end; margin-top: 16px; }
+.play-free {
+  border: 1px solid var(--hairline); background: transparent;
+  border-radius: 1px; padding: 8px 16px;
+  font-family: var(--sans); font-size: 10px; color: var(--soft); cursor: pointer;
+}
+
+/* ---------- 结算 ---------- */
+.play-result-backdrop {
+  position: fixed; inset: 0; z-index: 76;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(238,242,247,.78);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.play-result-backdrop.open { display: flex; }
+.play-result {
+  position: relative; width: min(440px, 100%); max-height: 88dvh; overflow-y: auto;
+  background: #f7f9fc; border: 1px solid var(--hairline); border-radius: 2px;
+  box-shadow: 10px 10px 0 rgba(11,70,214,.13), 0 34px 90px rgba(20,30,50,.16);
+  padding: 24px 24px 20px; color: var(--ink); text-align: center;
+  scrollbar-width: none;
+}
+.play-result::-webkit-scrollbar { width: 0; }
+.play-result .pr-kicker { font-family: var(--mono); font-size: 8px; letter-spacing: .16em; color: var(--blue-ink); }
+.play-stars { display: flex; justify-content: center; gap: 8px; margin: 12px 0 8px; }
+.play-stars i {
+  font-style: normal; font-size: 32px; line-height: 1;
+  color: rgba(16,21,28,.14); transition: color .3s;
+}
+.play-stars i.on { color: var(--blue-ink); text-shadow: 0 4px 18px rgba(11,70,214,.28); animation: play-star .5s cubic-bezier(.22,1.4,.36,1) both; }
+@keyframes play-star { from { transform: scale(.35); opacity: 0; } to { transform: none; opacity: 1; } }
+.play-result h2 { font-family: var(--serif); font-size: 25px; font-weight: 600; margin: 0 0 4px; }
+.play-result .pr-sub { font-size: 10.5px; color: var(--soft); margin: 0 0 12px; }
+.play-result .pr-score {
+  font-family: var(--mono); font-size: 36px; font-weight: 700;
+  color: var(--blue-ink); letter-spacing: -.02em; line-height: 1;
+}
+.play-result .pr-score small { font-size: 9px; color: var(--muted); letter-spacing: .08em; margin-left: 4px; }
+.pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 10px; text-align: left; }
+.pr-item { border: 1px solid var(--hairline); border-radius: 1px; padding: 7px 9px; background: rgba(255,255,255,.45); }
+.pr-item i { display: block; font-style: normal; font-family: var(--mono); font-size: 7.5px; letter-spacing: .05em; color: var(--muted); }
+.pr-item b { display: block; font-family: var(--mono); font-size: 12px; margin-top: 2px; }
+.pr-best { font-family: var(--mono); font-size: 8px; letter-spacing: .06em; color: var(--muted); margin: 4px 0 12px; }
+.pr-actions { display: flex; gap: 8px; }
+.pr-actions .btn { flex: 1; }
+.pr-actions .btn.primary { background: #11151c; border-color: #11151c; color: #f4f6f9; }
+
+/* 三星彩纸 */
+.play-confetti { position: fixed; inset: 0; z-index: 77; pointer-events: none; overflow: hidden; display: none; }
+.play-confetti.on { display: block; }
+.play-confetti i {
+  position: absolute; top: -12vh; width: 5px; height: 14px;
+  background: var(--blue-ink); opacity: .8;
+  animation: play-fall 2.6s cubic-bezier(.2,.7,.3,1) forwards;
+}
+.play-confetti i:nth-child(3n) { background: #c98a9c; }
+.play-confetti i:nth-child(4n) { background: #11151c; width: 3px; height: 9px; }
+@keyframes play-fall {
+  to { transform: translateY(118vh) rotate(540deg); opacity: 0; }
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 900px) {
+  .play-backdrop { padding: 0; align-items: flex-end; }
+  .play-panel {
+    width: 100%; max-height: 90dvh; border-radius: 2px 2px 0 0;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 20px 16px calc(18px + var(--m-safe-b));
+  }
+  .play-title { font-size: 26px; }
+  .play-sub { font-size: 10.5px; }
+  .play-modes { grid-template-columns: 1fr; gap: 7px; }
+  .play-mode { padding: 10px 11px; }
+  .play-mode p { min-height: 0; margin-bottom: 4px; }
+  .play-mode .pm-go { right: 12px; bottom: 12px; }
+  .play-ach { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .play-result-backdrop { padding: 0; align-items: flex-end; }
+  .play-result {
+    width: 100%; max-height: 88dvh; border-radius: 2px 2px 0 0;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 20px 16px calc(18px + var(--m-safe-b));
+  }
+  .play-result h2 { font-size: 22px; }
+  .play-result .pr-score { font-size: 30px; }
+  .play-stars i { font-size: 28px; }
+  .play-live { padding: 9px 10px; }
+  .play-live .btn { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-mode, .play-confetti i, .play-stars i { transition: none; animation: none; }
+}
+
+/* 挑战进行中，手机提示条放在 3D 上沿，避免盖住底部抽屉控件 */
+@media (max-width: 900px) {
+  body.play-on #mobile-toast {
+    top: calc(var(--m-safe-t, 0px) + 100px);
+    bottom: auto;
+  }
 }
 
 </style>
@@ -6941,7 +6848,7 @@ three/build/three.module.js:
     menu.innerHTML = `
       <div class="m-menu-backdrop"></div>
       <div class="m-menu-panel" role="dialog" aria-label="显示与仿真设置">
-        <div class="m-menu-title">设置与引导</div>
+        <div class="m-menu-title">设置与挑战</div>
         <div id="m-menu-slot"></div>
         <div class="m-menu-note">单指拖动旋转视角 · 双指捏合缩放 · 按住下盘拖动起振</div>
         <button class="chip-btn" type="button" id="m-menu-guide" style="margin-top:9px;width:100%;text-align:left;padding:12px 13px;font-size:13px;">重新显示操作提示</button>
@@ -7196,14 +7103,21 @@ three/build/three.module.js:
     const icon = document.getElementById("m-peek-icon");
     const title = document.getElementById("m-peek-title");
     const sub = document.getElementById("m-peek-sub");
-    if (icon) icon.textContent = info.num;
-    if (title) title.textContent = info.name;
-    if (sub) {
-      if (key === "lab") {
-        const step = stepper && stepper.querySelector(".step-pill.active");
-        sub.textContent = step ? "第 " + step.dataset.step + " 步 · " + step.textContent.replace(/^\d\./, "") : info.sub;
-      } else {
-        sub.textContent = info.sub;
+    const play = window.__sxbPlay && window.__sxbPlay.peekInfo ? window.__sxbPlay.peekInfo() : null;
+    if (play) {
+      if (icon) icon.textContent = play.icon;
+      if (title) title.textContent = play.title;
+      if (sub) sub.textContent = play.sub;
+    } else {
+      if (icon) icon.textContent = info.num;
+      if (title) title.textContent = info.name;
+      if (sub) {
+        if (key === "lab") {
+          const step = stepper && stepper.querySelector(".step-pill.active");
+          sub.textContent = step ? "第 " + step.dataset.step + " 步 · " + step.textContent.replace(/^\d\./, "") : info.sub;
+        } else {
+          sub.textContent = info.sub;
+        }
       }
     }
     const theta = document.getElementById("m-theta");
@@ -7246,7 +7160,10 @@ three/build/three.module.js:
       if (overview) overview.click();
     }, 480);
 
-    setTimeout(() => { if (mobile && !window.__sxbGuideActive) showCoach(false); }, 1600);
+    setTimeout(() => {
+      const playing = window.__sxbPlay && window.__sxbPlay.active && window.__sxbPlay.active();
+      if (mobile && !window.__sxbGuideActive && !playing) showCoach(false);
+    }, 1600);
   }
 
   function teardown() {
@@ -7286,723 +7203,6 @@ three/build/three.module.js:
 
   // 页面从 bfcache 恢复时重新校准
   window.addEventListener("pageshow", () => { if (mobile) { syncStepper(); updatePeek(); } });
-})();
-
-</script>
-<script>
-/* ============================================================
-   零基础分步引导
-   目标：让第一次打开页面的人，跟着高亮一步一步完成
-   调平 → 量尺寸 → 测空盘 → 测圆环 → 看报告
-   ============================================================ */
-(() => {
-  if (window.__sxbGuideLoaded) return;
-  window.__sxbGuideLoaded = true;
-  window.__sxbGuideActive = true;
-
-  const KEY_SEEN = "sxb-guide-seen-v1";
-  const KEY_DONE = "sxb-guide-done-v1";
-
-  try { sessionStorage.setItem("mCoachSeen", "1"); } catch (_) {}
-  document.body.classList.remove("m-coach");
-
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const isM = () => (window.__sxbUI ? window.__sxbUI.isMobile() : window.innerWidth <= 900);
-  const openSheet = (tab) => { try { window.__sxbUI && window.__sxbUI.openSheet(tab || "controls"); } catch (_) {} };
-  const closeSheet = () => { try { window.__sxbUI && window.__sxbUI.closeSheet(); } catch (_) {} };
-  const click = (target) => {
-    const el = typeof target === "string" ? $(target) : target;
-    if (!el) return false;
-    try { el.click(); return true; } catch (_) { return false; }
-  };
-
-  const caliperOpen = () => !!$("#modal-caliper.open");
-  const reportOpen = () => !!$("#modal-report.open");
-  const timerLabel = () => ($("#badge-timer-state") || {}).textContent || "";
-  const timerLatched = () => /已锁存/.test(timerLabel());
-  const hudSeconds = () => ($("#hud-led") || {}).textContent || "0.00";
-  const hudCycles = () => {
-    const t = ($("#m-cyc") || {}).textContent || "0/10周期";
-    return t.replace("周期", "");
-  };
-
-  let active = false;
-  let idx = -1;
-  let current = null;
-  let clicked = new Set();
-  let flags = { unleveled: false };
-  let caliperWasOpened = false;
-  let advTimer = 0;
-  let pollTimer = 0;
-  let lastEl = null;
-  let enteredAt = 0;
-  let lastNudge = 0;
-  let startToken = 0;
-  let reportOpenedAtStep = false;
-
-  /* ---------------- DOM ---------------- */
-  const root = document.createElement("div");
-  root.id = "g-root";
-  root.innerHTML = '<div id="g-spot"></div>';
-  document.body.appendChild(root);
-
-  const spot = $("#g-spot", root);
-
-  const card = document.createElement("div");
-  card.id = "g-card";
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-live", "polite");
-  root.appendChild(card);
-
-  const welcome = document.createElement("div");
-  welcome.id = "g-welcome";
-  welcome.innerHTML = `
-    <div class="g-w-card" role="dialog" aria-modal="true" aria-label="新手引导">
-      <button class="g-w-close" type="button" id="g-w-close" aria-label="关闭">×</button>
-      <span class="g-w-badge">零基础 · 分步引导</span>
-      <h1 class="g-w-title">3 分钟，亲手测出<span>转动惯量</span></h1>
-      <p class="g-w-sub">你不需要先懂公式。跟着高亮一步一步做，就能完成一次真正的三线摆实验，并看懂报告里的每个数字。</p>
-      <div class="g-w-path">
-        <div><em>1</em><b>认识</b><small>仪器与原理</small></div>
-        <div><em>2</em><b>准备</b><small>调平 · 量尺寸</small></div>
-        <div><em>3</em><b>测量</b><small>测空盘 · 测圆环</small></div>
-        <div><em>4</em><b>结论</b><small>报告与误差</small></div>
-      </div>
-      <div class="g-w-actions">
-        <button class="g-w-primary" type="button" id="g-w-start">开始分步引导</button>
-        <button class="g-w-secondary" type="button" id="g-w-free">先自己看看</button>
-      </div>
-      <p class="g-w-note">开始引导会清空当前实验记录，从空盘重新开始；做错不会损坏仪器。随时可从「更多 → 分步引导」重开。</p>
-    </div>`;
-  document.body.appendChild(welcome);
-
-  /* ---------------- 点击记录 ---------------- */
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest("button, .spec-item, .hotspot, [data-spec]");
-    if (!t) return;
-    if (t.id) clicked.add(t.id);
-    if (t.dataset.spec) clicked.add("spec:" + t.dataset.spec);
-    if (t.classList.contains("hotspot")) clicked.add("hotspot");
-    if (t.id === "btn-unlevel") flags.unleveled = true;
-    if (t.id === "s4-log") {
-      // 本次测量还没重新起振/计时，不允许把上一次的锁存值记进来
-      if (current && (current.id === "run-empty" || current.id === "run-ring") && !clicked.has("s4-arm")) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        setLive({ text: "先完成「轻拨起振 → 开始计时 → 已锁存」，再点记入。", cls: "warn" });
-        return;
-      }
-      const m = (t.textContent || "").match(/已记\s*(\d+)\s*次/);
-      flags.logBefore = m ? parseInt(m[1], 10) : 0;
-      flags.logPending = true;
-      flags.logOk = false;
-    }
-  }, true);
-
-  /* ---------------- 步骤 ---------------- */
-  const STEPS = [
-    {
-      id: "meet",
-      ch: "第一章 · 认识",
-      title: "先认识这台三线摆",
-      do: "上面是固定的<b>上盘</b>，三根<b>等长悬线</b>吊着下面的<b>下盘</b>。点一下画面里的蓝色标注，看看每个部件叫什么。",
-      why: "扭一下下盘，三根线会把它拉回来，于是一来一回地转——这就是我们能计时的“摆动”。",
-      see: "三根线等长，下盘只能绕竖直方向转动。",
-      soft: true,
-      bottom: true,
-      nextLabel: "认识了，下一步",
-      target: () => $('[data-hs="upper"]') || $(".hotspot"),
-      setup: async () => {
-        await ensureMode("apparatus");
-        closeSheet();
-        await sleep(420);
-      },
-      done: () => clicked.has("hotspot"),
-      advDelay: 850
-    },
-    {
-      id: "principle",
-      ch: "第一章 · 认识",
-      title: "为什么扭一下就能测惯量？",
-      do: "公式是 <code>J = m g R r T² / (4π²H)</code>。我们只要量出尺寸，再用光电门测出周期 T，就能算出转动惯量 J。",
-      why: "J 越大，下盘越难转，周期 T 越长。所以 T 是唯一需要计时的量。",
-      see: "画面上的 r、R、H，就是下一步要量的三个尺寸。",
-      soft: true,
-      bottom: true,
-      nextLabel: "明白了",
-      setup: async () => {
-        await ensureMode("principle");
-        closeSheet();
-        await sleep(420);
-      }
-    },
-    {
-      id: "level",
-      ch: "第二章 · 准备",
-      title: "第一步：把仪器调水平",
-      do: "先点<b>「模拟打斜失衡」</b>，看气泡怎么跑偏；再点<b>「一键精准调平」</b>，让气泡回到中心黑圈。",
-      why: "底座歪了，三根线受力不均，下盘会左右晃，周期就测不准。",
-      see: "状态提示变成「已调平」，倾角小于 0.15°。",
-      target: () => (flags.unleveled ? $("#btn-auto-level") : $("#btn-unlevel")),
-      setup: async () => {
-        await ensureLabStep(1);
-        openSheet("controls");
-        await sleep(320);
-      },
-      live: () => flags.unleveled
-        ? "气泡偏了。现在点「一键精准调平」，把它救回来。"
-        : "先点「模拟打斜失衡」，观察气泡往哪边跑。",
-      done: () => clicked.has("btn-auto-level") && /已调平/.test(($("#s1-msg") || {}).textContent || ""),
-      advDelay: 900
-    },
-    {
-      id: "caliper",
-      ch: "第二章 · 准备",
-      title: "第二步：量出几何尺寸",
-      do: "点<b>「打开游标卡尺」</b>，拖一下滑块，看看怎么读数；读完后点下面的「读完了」。",
-      why: "下盘半径 r 和上盘半径 R 不能直接量，要先量相邻悬点间距 a、b，再除以 √3。",
-      see: "卡尺读数 = 主尺整毫米 + 游标第 k 格 × 0.02 mm。",
-      modal: true,
-      soft: true,
-      nextLabel: "读完了，下一步",
-      target: () => (caliperOpen() ? $("#caliper-slider") : $("#btn-open-caliper")),
-      setup: async () => {
-        await ensureLabStep(2);
-        openSheet("controls");
-        await sleep(320);
-      },
-      live: () => caliperOpen()
-        ? "卡尺已打开：拖动滑块，看看读数怎么变。"
-        : "",
-      done: () => caliperWasOpened && !caliperOpen(),
-      onNext: async () => { if (caliperOpen()) { click("#close-caliper"); await sleep(180); } },
-      advDelay: 800
-    },
-    {
-      id: "run-empty",
-      ch: "第三章 · 测量",
-      title: "第三步：测空盘（基准 J₀）",
-      do: "不放圆环，依次点：<b>轻拨 4° 起振</b> → <b>清零并开始计 10T</b> → 等「已锁存」→ <b>记入当前实验数据表</b>。高亮会带着你点。",
-      why: "空盘测出的 J₀ 是基准。等会儿放上圆环再测总惯量 J，两者相减就是圆环自己的转动惯量。",
-      see: "计时器数满 10 个周期后锁存，10T₀ 就是总时间。",
-      nextLabel: "跳过本步",
-      skip: true,
-      target: () => {
-        const p = runPhase();
-        if (p === "log" || p === "done") return $("#s4-log");
-        if (p === "arm" || p === "wait") return $("#s4-arm");
-        return $("#s4-release");
-      },
-      setup: async () => {
-        await ensureLabStep(3);
-        const none = $('[data-spec="none"]');
-        if (none && !none.classList.contains("active")) { none.click(); await sleep(220); }
-        await ensureLabStep(4);
-        openSheet("controls");
-        await sleep(320);
-        click("#s4-n10");
-        await sleep(120);
-        clearLatchInfo();
-      },
-      live: runLive,
-      done: () => runPhase() === "done",
-      advDelay: 900
-    },
-    {
-      id: "switch-ring",
-      ch: "第三章 · 测量",
-      title: "第四步：换上金属圆环",
-      do: "选<b>「空心金属圆环」</b>。它质量集中在边缘，转动惯量更大，效果最明显。",
-      why: "叠加法：先测空盘 J₀，再测“空盘 + 圆环”的总惯量 J，最后 J圆环 = J − J₀。",
-      see: "3D 的下盘上会出现一个金色圆环。",
-      target: () => $('[data-spec="ring"]'),
-      setup: async () => {
-        await ensureLabStep(3);
-        openSheet("controls");
-        await sleep(320);
-      },
-      done: () => clicked.has("spec:ring"),
-      advDelay: 850
-    },
-    {
-      id: "run-ring",
-      ch: "第三章 · 测量",
-      title: "第五步：测圆环（总惯量 J）",
-      do: "还是同样的顺序：<b>轻拨 4° 起振</b> → <b>清零并开始计 10T</b> → 等「已锁存」→ <b>记入数据表</b>。",
-      why: "圆环比空盘转得慢，所以 10T 会更长。这正是“质量越靠外，J 越大”的表现。",
-      see: "记完后，第 5 步的表格里空盘和圆环两行都会有数据。",
-      nextLabel: "跳过本步",
-      skip: true,
-      target: () => {
-        const p = runPhase();
-        if (p === "log" || p === "done") return $("#s4-log");
-        if (p === "arm" || p === "wait") return $("#s4-arm");
-        return $("#s4-release");
-      },
-      setup: async () => {
-        await ensureLabStep(3);
-        const ring = $('[data-spec="ring"]');
-        if (ring && !ring.classList.contains("active")) { ring.click(); await sleep(220); }
-        await ensureLabStep(4);
-        openSheet("controls");
-        await sleep(320);
-        click("#s4-n10");
-        await sleep(120);
-        clearLatchInfo();
-      },
-      live: runLive,
-      done: () => runPhase() === "done",
-      advDelay: 900
-    },
-    {
-      id: "report-open",
-      ch: "第四章 · 结论",
-      title: "第六步：打开实验报告",
-      do: "点<b>「完整报告 & CSV 导出」</b>。报告会自动算出 J、理论值和相对误差。",
-      why: "两次测量分别得到 J₀ 和 J总，程序用叠加法算出圆环的 J，再和理论公式比较。",
-      see: "表格里会出现平均值、单周期 T、实测 J 和相对误差。",
-      target: () => $("#s5-open-report"),
-      setup: async () => {
-        await ensureLabStep(5);
-        openSheet("controls");
-        await sleep(320);
-      },
-      done: () => clicked.has("s5-open-report") && reportOpen(),
-      advDelay: 850
-    },
-    {
-      id: "report-view",
-      ch: "第四章 · 结论",
-      title: "报告里到底看什么？",
-      do: "看三列：<b>10T</b>（总时间）、<b>单周期 T</b>（10T ÷ 10）、<b>实测 J</b>；最后一列是相对误差。看完点下面的按钮完成。",
-      why: "实测 J 和理论 J 越接近，实验越成功。误差主要来自时间读数、尺寸测量和起振角度。",
-      see: "空盘和圆环两行都有数据，说明叠加法成立了。",
-      modal: true,
-      soft: true,
-      nextLabel: "看完了，完成",
-      target: () => $("#report-body") || $("#modal-report .modal"),
-      setup: async () => {
-        reportOpenedAtStep = reportOpen();
-        if (!reportOpen()) { click("#s5-open-report"); await sleep(500); reportOpenedAtStep = reportOpen(); }
-        await sleep(260);
-      },
-      onNext: async () => { if (reportOpen()) { click("#close-report"); await sleep(180); } }
-    },
-    {
-      id: "finish",
-      ch: "完成",
-      title: "你做到了！",
-      finish: true,
-      setup: async () => {
-        if (reportOpen()) { click("#close-report"); await sleep(150); }
-        await ensureMode("apparatus");
-        closeSheet();
-        await sleep(420);
-      }
-    }
-  ];
-
-  /* ---------------- 运行步骤状态 ---------------- */
-  function runPhase() {
-    if (flags.logOk && clicked.has("s4-arm") && timerLatched()) return "done";
-    if (timerLatched() && clicked.has("s4-arm")) return "log";
-    if (clicked.has("s4-arm")) return "wait";
-    if (clicked.has("s4-release")) return "arm";
-    return "release";
-  }
-
-  function runLive() {
-    const p = runPhase();
-    if (p === "done") return { text: "已记入数据表 ✓", cls: "ok" };
-    if (p === "log") {
-      const t = parseFloat(hudSeconds()) || 0;
-      return { text: `10T = ${hudSeconds()} s · T = ${(t / 10).toFixed(3)} s。点「记入当前实验数据表」。`, cls: "ok" };
-    }
-    if (p === "wait") return { text: `正在计时：${hudCycles()} · ${hudSeconds()} s。请等状态变成「已锁存」。`, cls: "warn" };
-    if (p === "arm") return { text: "下盘已经动起来了。现在点「清零并开始计 10T」。", cls: "" };
-    return { text: "先点「轻拨 4° 起振」，让下盘轻轻扭起来。", cls: "" };
-  }
-
-  /* ---------------- 导航 ---------------- */
-  async function ensureMode(mode) {
-    const tab = document.querySelector(`.mode-tab[data-mode="${mode}"]`);
-    if (tab && !tab.classList.contains("active")) {
-      tab.click();
-      await sleep(340);
-    }
-  }
-
-  async function ensureLabStep(n) {
-    await ensureMode("lab");
-    const pill = document.querySelector(`.step-pill[data-step="${n}"]`);
-    if (pill && !pill.classList.contains("active")) {
-      pill.click();
-      await sleep(300);
-    }
-    openSheet("controls");
-    await sleep(200);
-  }
-
-  /* ---------------- 开始 / 重置 ---------------- */
-  async function resetRun() {
-    await ensureMode("lab");
-    await sleep(160);
-    const p5 = $('.step-pill[data-step="5"]');
-    if (p5) { p5.click(); await sleep(260); }
-    click("#s5-clear");
-    await sleep(180);
-    const p3 = $('.step-pill[data-step="3"]');
-    if (p3) { p3.click(); await sleep(240); }
-    click("#s3-stop");
-    await sleep(160);
-  }
-
-  function clearLatchInfo() {
-    const el = $("#step4-latch-info");
-    if (el) el.textContent = "等待计数完成...";
-  }
-
-  function markSeen() {
-    try { localStorage.setItem(KEY_SEEN, "1"); } catch (_) {}
-  }
-
-  async function startGuide(force) {
-    const token = ++startToken;
-    hideWelcome();
-    markSeen();
-    await resetRun();
-    if (token !== startToken) return;
-    go(0);
-  }
-
-  /* ---------------- 欢迎层 ---------------- */
-  function openWelcome() {
-    closeGuide();
-    document.body.classList.remove("m-menu-open");
-    document.body.classList.add("g-welcome-open");
-  }
-
-  function hideWelcome() {
-    document.body.classList.remove("g-welcome-open");
-  }
-
-  function freeExplore() {
-    startToken++;
-    hideWelcome();
-    markSeen();
-    try { window.__sxbUI && window.__sxbUI.toast("随时可从「更多」重开引导", 2200); } catch (_) {}
-  }
-
-  $("#g-w-start").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    btn.textContent = "正在准备实验台…";
-    await startGuide();
-  });
-  $("#g-w-free").addEventListener("click", freeExplore);
-  $("#g-w-close").addEventListener("click", freeExplore);
-  welcome.addEventListener("click", (e) => { if (e.target === welcome) freeExplore(); });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.body.classList.contains("g-welcome-open")) freeExplore();
-  });
-
-  /* ---------------- 卡片渲染 ---------------- */
-  function row(tag, label, html) {
-    return `<div class="g-row"><span class="g-tag ${tag}">${label}</span><p>${html}</p></div>`;
-  }
-
-  function getSummary() {
-    const table = $("#report-body");
-    if (!table) return null;
-    const rows = Array.from(table.querySelectorAll("tbody tr"));
-    const rowEl = rows.find((tr) => /圆环/.test(tr.textContent));
-    if (!rowEl) return null;
-    const cells = Array.from(rowEl.querySelectorAll("td")).map((td) => td.textContent.trim());
-    if (!cells[5] || cells[5] === "—") return null;
-    return {
-      t: cells[3] || "—",
-      j: cells[5] || "—",
-      theory: cells[6] || "—",
-      err: cells[7] || "—"
-    };
-  }
-
-  function renderCard() {
-    if (!current) return;
-    const total = STEPS.length;
-
-    if (current.finish) {
-      const s = getSummary();
-      card.classList.add("g-finish");
-      card.innerHTML = `
-        <div class="g-head">
-          <div class="g-kicker"><span>完成 · 恭喜</span><span class="g-num">${total} / ${total}</span>
-            <button class="g-min" type="button" id="g-min" aria-label="收起讲解">收起</button></div>
-          <div class="g-title">你完成了一次完整的三线摆实验</div>
-        </div>
-        <div class="g-body">
-          <div class="g-done-mark">✓</div>
-          <div class="g-row"><span class="g-tag see">完成</span><p>调平 → 量尺寸 → 测空盘 → 换圆环 → 计 10T → 误差分析。每一步都是你亲手做的。</p></div>
-          ${s ? `<div class="g-summary">
-            <div class="g-sum-item"><i>圆环单周期 T</i><b>${s.t} s</b></div>
-            <div class="g-sum-item"><i>圆环 J 实测</i><b class="ok">${s.j}</b></div>
-            <div class="g-sum-item"><i>理论 J</i><b>${s.theory}</b></div>
-            <div class="g-sum-item"><i>相对误差</i><b>${s.err}</b></div>
-          </div>` : `<div class="g-sum-item"><i>实验数据</i><b>已记录，可在第 5 步重新打开报告</b></div>`}
-          <div class="g-row"><span class="g-tag why">记住</span><p><code>J = m g R r T² / (4π²H)</code>。三根线让下盘做简谐扭转，测出周期，就能反算转动惯量。</p></div>
-        </div>
-        <div class="g-foot">
-          <button class="g-btn ghost" id="g-free">自由探索</button>
-          <button class="g-btn primary" id="g-restart">再测一次</button>
-        </div>`;
-      return;
-    }
-
-    card.classList.remove("g-finish");
-    const dots = STEPS.map((_, i) =>
-      `<span class="g-dot ${i < idx ? "done" : i === idx ? "on" : ""}"></span>`
-    ).join("");
-
-    card.innerHTML = `
-      <div class="g-head">
-        <div class="g-kicker"><span>${current.ch}</span><span class="g-num">${idx + 1} / ${total}</span>
-          <button class="g-min" type="button" id="g-min" aria-label="收起讲解">收起</button>
-          <button class="g-exit" type="button" id="g-exit">退出</button></div>
-        <div class="g-title">${current.title}</div>
-        <div class="g-dots">${dots}</div>
-      </div>
-      <div class="g-body">
-        ${current.do ? row("do", "动手", current.do) : ""}
-        ${current.why ? row("why", "为什么", current.why) : ""}
-        ${current.see ? row("see", "观察", current.see) : ""}
-      </div>
-      <div class="g-scroll-hint">向下滑动查看更多</div>
-      <div class="g-live" id="g-live"></div>
-      <div class="g-foot">
-        <button class="g-btn ghost" type="button" id="g-back" ${idx === 0 ? "disabled" : ""}>上一步</button>
-        ${current.skip ? '<span class="g-auto-hint">完成高亮动作后自动继续</span>' : ""}
-        <button class="g-btn ${current.skip ? "skip" : "primary"}" type="button" id="g-next">${current.nextLabel || "下一步"}</button>
-      </div>`;
-  }
-
-  /* ---------------- 卡片事件 ---------------- */
-  card.addEventListener("click", async (e) => {
-    if (e.target.closest("#g-min")) {
-      const min = document.body.classList.toggle("guide-min");
-      e.target.textContent = min ? "展开" : "收起";
-      return;
-    }
-    if (e.target.closest("#g-exit")) { closeGuide(); return; }
-    if (e.target.closest("#g-free")) { closeGuide(); return; }
-    if (e.target.closest("#g-restart")) {
-      const token = ++startToken;
-      await resetRun();
-      if (token !== startToken) return;
-      go(0);
-      return;
-    }
-    if (e.target.closest("#g-back")) {
-      clearTimeout(advTimer); advTimer = 0;
-      go(Math.max(0, idx - 1));
-      return;
-    }
-    if (e.target.closest("#g-next")) {
-      clearTimeout(advTimer); advTimer = 0;
-      if (current.finish) { closeGuide(); return; }
-      if (current.onNext) { await current.onNext(); }
-      go(idx + 1);
-    }
-  });
-
-  function checkCardScroll() {
-    if (!active || !current) return;
-    const b = $(".g-body", card);
-    if (!b) return;
-    card.classList.toggle("g-scroll", b.scrollHeight - b.clientHeight > 6);
-  }
-
-  /* ---------------- 步骤切换 ---------------- */
-  async function go(i) {
-    if (i < 0) i = 0;
-    if (i >= STEPS.length) { closeGuide(); return; }
-    clearTimeout(advTimer); advTimer = 0;
-    idx = i;
-    current = STEPS[i];
-    clicked = new Set();
-    flags = { unleveled: false, logOk: false, logPending: false, logBefore: 0 };
-    caliperWasOpened = false;
-    reportOpenedAtStep = false;
-    lastEl = null;
-    enteredAt = Date.now();
-    lastNudge = 0;
-    active = true;
-
-    document.body.classList.add("guide-on");
-    document.body.classList.toggle("guide-soft", !!current.soft);
-    document.body.classList.toggle("guide-finish", !!current.finish);
-    document.body.classList.toggle("guide-modal", !!current.modal);
-    document.body.classList.toggle("guide-bottom", !!current.bottom);
-    document.body.classList.remove("guide-min");
-
-    // 无关的弹窗先关掉，避免挡住下一步
-    if (caliperOpen() && current.id !== "caliper") click("#close-caliper");
-    if (reportOpen() && current.id !== "report-view" && current.id !== "report-open" && current.id !== "finish") {
-      click("#close-report");
-    }
-
-    renderCard();
-    setTimeout(checkCardScroll, 60);
-    try { if (current.setup) await current.setup(); } catch (_) {}
-    if (!active || idx !== i) return;
-
-    refreshSpot(true);
-    setTimeout(() => { if (active && idx === i) refreshSpot(true); }, 420);
-    setTimeout(() => { if (active && idx === i) refreshSpot(true); }, 900);
-  }
-
-  /* ---------------- 高亮 ---------------- */
-  function targetInfo() {
-    if (!current || !current.target) return null;
-    let t;
-    try { t = typeof current.target === "function" ? current.target() : current.target; } catch (_) { return null; }
-    if (typeof t === "string") t = $(t);
-    if (!t || !t.getBoundingClientRect) return null;
-    const r = t.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return null;
-    return { el: t, rect: r };
-  }
-
-  function refreshSpot(force) {
-    if (!active) return;
-    const info = targetInfo();
-    if (!info) {
-      spot.style.display = "none";
-      lastEl = null;
-      return;
-    }
-    const { el, rect } = info;
-    if (el !== lastEl) {
-      lastEl = el;
-      try { el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }); } catch (_) {}
-      setTimeout(() => { if (active) refreshSpot(true); }, 380);
-    }
-    const pad = current.pad == null ? 6 : current.pad;
-    spot.style.display = "block";
-    spot.style.left = Math.round(rect.left - pad) + "px";
-    spot.style.top = Math.round(rect.top - pad) + "px";
-    spot.style.width = Math.round(rect.width + pad * 2) + "px";
-    spot.style.height = Math.round(rect.height + pad * 2) + "px";
-  }
-
-  /* ---------------- 轮询 / 自动推进 ---------------- */
-  function setLive(v) {
-    const el = $("#g-live");
-    if (!el) return;
-    if (!v) { el.className = "g-live"; el.textContent = ""; return; }
-    const text = typeof v === "string" ? v : v.text;
-    const cls = typeof v === "string" ? "" : v.cls || "";
-    if (!text) { el.className = "g-live"; el.textContent = ""; return; }
-    el.className = "g-live show" + (cls ? " " + cls : "");
-    el.textContent = text;
-  }
-
-  function poll() {
-    if (!active || !current) return;
-
-    if (caliperOpen()) caliperWasOpened = true;
-
-    if (flags.logPending) {
-      const btn = $("#s4-log");
-      if (btn) {
-        const m = (btn.textContent || "").match(/已记\s*(\d+)\s*次/);
-        const now = m ? parseInt(m[1], 10) : 0;
-        if (now > (flags.logBefore || 0)) { flags.logOk = true; flags.logPending = false; }
-      }
-    }
-
-    if (current.live) setLive(current.live());
-    else setLive("");
-
-    if (current.id === "run-empty" || current.id === "run-ring") {
-      if (clicked.has("s4-arm") && !timerLatched() && /等待首触发/.test(timerLabel()) && Date.now() - lastNudge > 4200) {
-        lastNudge = Date.now();
-        click("#s4-release");
-      }
-    }
-
-    if (!current.finish && current.done && !advTimer) {
-      let ok = false;
-      try { ok = !!current.done(); } catch (_) {}
-      if (ok) {
-        const live = $("#g-live");
-        if (live && !live.classList.contains("ok")) {
-          live.classList.add("ok");
-        }
-        advTimer = setTimeout(() => {
-          advTimer = 0;
-          if (active && current) go(idx + 1);
-        }, current.advDelay || 750);
-      }
-    }
-
-    refreshSpot(false);
-  }
-
-  /* ---------------- 关闭 ---------------- */
-  function closeGuide() {
-    active = false;
-    startToken++;
-    clearTimeout(advTimer);
-    advTimer = 0;
-    document.body.classList.remove("guide-on", "guide-soft", "guide-finish", "guide-modal", "guide-bottom", "guide-min", "g-welcome-open");
-    spot.style.display = "none";
-    card.innerHTML = "";
-    lastEl = null;
-    current = null;
-    idx = -1;
-  }
-
-  /* ---------------- 入口按钮 ---------------- */
-  function ensureGuideButton() {
-    if ($("#btn-guide")) return;
-    const actions = $(".top-actions");
-    if (!actions) return;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.id = "btn-guide";
-    b.className = "chip-btn";
-    b.textContent = "分步引导";
-    b.title = "零基础分步引导";
-    b.addEventListener("click", () => {
-      document.body.classList.remove("m-menu-open");
-      openWelcome();
-    });
-    actions.insertBefore(b, actions.firstChild);
-  }
-
-  /* ---------------- 启动 ---------------- */
-  ensureGuideButton();
-  pollTimer = setInterval(poll, 180);
-  window.addEventListener("resize", () => { refreshSpot(true); checkCardScroll(); });
-  document.addEventListener("scroll", () => { if (active) refreshSpot(false); }, true);
-
-  window.__sxbGuide = {
-    start: () => startGuide(true),
-    go: (i) => go(i),
-    close: closeGuide,
-    welcome: openWelcome,
-    state: () => ({ active, idx, id: current && current.id })
-  };
-
-  setTimeout(() => {
-    if (active) return;
-    let seen = false;
-    try { seen = localStorage.getItem(KEY_SEEN) === "1"; } catch (_) {}
-    if (!seen) openWelcome();
-  }, 1500);
 })();
 
 </script>
@@ -8113,6 +7313,635 @@ three/build/three.module.js:
     tint.style.cssText = "position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 42%,transparent 48%,rgba(238,241,246,.32) 100%);z-index:1;";
     vp.appendChild(tint);
   }
+})();
+</script>
+<script>
+/* ============================================================
+   实验挑战：随机试样 / 评分 / 星级 / 最佳记录 / 成就
+   不自动弹窗，不遮挡实验控件
+   ============================================================ */
+(() => {
+  if (window.__sxbPlayLoaded) return;
+  window.__sxbPlayLoaded = true;
+
+  const KEY_ACH = "sxb-play-ach";
+  const KEY_REC = "sxb-play-rec";
+  const KEY_SPEC = "sxb-play-specs";
+  const $ = (s, r = document) => r.querySelector(s);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const isM = () => (window.__sxbUI ? window.__sxbUI.isMobile() : window.innerWidth <= 900);
+  function rnd() {
+    try {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return a[0] / 4294967296;
+    } catch (_) {
+      return 0.5;
+    }
+  }
+  const fmt = (s) => {
+    s = Math.max(0, Math.floor(s));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  };
+  const click = (sel) => { const el = typeof sel === "string" ? $(sel) : sel; if (el) { el.click(); return true; } return false; };
+  const toast = (msg, ms) => { try { window.__sxbUI && window.__sxbUI.toast(msg, ms); } catch (_) {} };
+
+  const SPEC = {
+    ring: { name: "空心金属圆环", short: "圆环", report: "圆环" },
+    cylinder: { name: "实心铜圆柱", short: "实心柱", report: "实心柱" },
+    dual: { name: "对称双小圆柱", short: "双柱", report: "双柱" }
+  };
+  const MODES = {
+    precision: { label: "精准挑战", short: "精准", icon: "★", desc: "随机试样 + 随机尺寸。测空盘与试样各 1 组，按 J 的误差评分。" },
+    speed: { label: "限时挑战", short: "限时", icon: "◷", desc: "3:00 内完成一次完整测量。误差 + 速度一起计分。" },
+    faults: { label: "排错闯关", short: "排错", icon: "✓", desc: "4 个实验故障，逐个找出；经典排错关。" }
+  };
+  const ACH = {
+    first: { icon: "★", name: "首次挑战" },
+    precise: { icon: "◎", name: "误差 < 1%" },
+    perfect: { icon: "✦", name: "三星精准" },
+    speed: { icon: "◷", name: "2 分钟内" },
+    collector: { icon: "≋", name: "集齐 3 种试样" },
+    faultmaster: { icon: "✓", name: "4 关全过" }
+  };
+
+  const state = {
+    active: false,
+    mode: null,
+    specimen: null,
+    timed: false,
+    limit: 180,
+    start: 0,
+    timer: 0,
+    recorded: { none: false, spec: false },
+    trials: 0,
+    finishing: false,
+    lastMode: "precision"
+  };
+
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (_) { return fallback; }
+  }
+  function writeJSON(key, v) {
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {}
+  }
+
+  let ach = readJSON(KEY_ACH, {});
+  let rec = readJSON(KEY_REC, {});
+  let seenSpecs = readJSON(KEY_SPEC, []);
+
+  /* ---------------- DOM ---------------- */
+  const panel = document.createElement("div");
+  panel.className = "play-backdrop";
+  panel.id = "play-backdrop";
+  panel.innerHTML = `
+    <div class="play-panel" role="dialog" aria-label="实验挑战">
+      <div class="play-panel-head">
+        <span class="play-kicker">EXPERIMENT CHALLENGE / ARCHIVE 06</span>
+        <button class="play-close" type="button" id="play-close" aria-label="关闭">×</button>
+      </div>
+      <h2 class="play-title">实验挑战</h2>
+      <p class="play-sub">随机试样与尺寸，自己完成一次测量；按误差和用时评分。刷新自己的记录。</p>
+      <div class="play-live" id="play-live">
+        <b id="play-live-name">精准挑战</b>
+        <span id="play-live-goal"></span>
+        <span class="live-clock" id="play-live-clock">00:00</span>
+        <button class="btn primary" type="button" id="play-live-submit">提交成绩</button>
+        <button class="btn" type="button" id="play-live-quit">放弃</button>
+      </div>
+      <div class="play-modes">
+        <button class="play-mode" type="button" data-mode="precision">
+          <span class="pm-no">01</span><b>精准挑战</b>
+          <p>随机试样 + 随机尺寸。测空盘和试样各一组，误差越小越好。</p>
+          <span class="pm-best" data-best="precision">最佳 —</span><span class="pm-go">开始 →</span>
+        </button>
+        <button class="play-mode" type="button" data-mode="speed">
+          <span class="pm-no">02</span><b>限时挑战</b>
+          <p>3:00 内完成一次完整测量；速度也计入总分。</p>
+          <span class="pm-best" data-best="speed">最佳 —</span><span class="pm-go">开始 →</span>
+        </button>
+        <button class="play-mode" type="button" data-mode="faults">
+          <span class="pm-no">03</span><b>排错闯关</b>
+          <p>4 个实验故障，全部找出；现成的排错玩法。</p>
+          <span class="pm-best">4 关</span><span class="pm-go">进入 →</span>
+        </button>
+      </div>
+      <div class="play-ach-title">ACHIEVEMENTS / 成就</div>
+      <div class="play-ach" id="play-ach"></div>
+      <div class="play-foot"><button class="play-free" type="button" id="play-free">自由探索</button></div>
+    </div>`;
+  document.body.appendChild(panel);
+
+  const result = document.createElement("div");
+  result.className = "play-result-backdrop";
+  result.id = "play-result-backdrop";
+  result.innerHTML = `
+    <div class="play-result" role="dialog" aria-label="挑战结果">
+      <div class="pr-kicker" id="pr-kicker">RESULT / 06</div>
+      <div class="play-stars" id="pr-stars"><i>★</i><i>★</i><i>★</i></div>
+      <h2 id="pr-title">挑战完成</h2>
+      <p class="pr-sub" id="pr-sub"></p>
+      <div class="pr-score"><span id="pr-score">0</span><small>PTS</small></div>
+      <div class="pr-grid" id="pr-grid"></div>
+      <div class="pr-best" id="pr-best"></div>
+      <div class="pr-actions">
+        <button class="btn primary" type="button" id="pr-again">再来一局</button>
+        <button class="btn" type="button" id="pr-free">自由探索</button>
+      </div>
+    </div>`;
+  document.body.appendChild(result);
+
+  const confetti = document.createElement("div");
+  confetti.className = "play-confetti";
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement("i");
+    p.style.left = (4 + rnd() * 92) + "%";
+    p.style.animationDelay = (rnd() * 0.8) + "s";
+    p.style.animationDuration = (2.1 + rnd() * 1.2) + "s";
+    confetti.appendChild(p);
+  }
+  document.body.appendChild(confetti);
+
+  // 顶栏 / 手机菜单入口
+  const actions = $(".top-actions");
+  const entry = document.createElement("button");
+  entry.type = "button";
+  entry.className = "chip-btn";
+  entry.id = "btn-play";
+  entry.textContent = "挑战";
+  entry.title = "随机试样挑战";
+  if (actions) actions.insertBefore(entry, actions.firstChild);
+
+  // 右侧面板里的进行中卡片
+  const rightScroll = $("aside.right-panel .panel-scroll");
+  const hud = document.createElement("div");
+  hud.className = "sec-card play-card";
+  hud.id = "play-hud";
+  hud.innerHTML = `
+    <div class="play-head"><span class="play-kicker">CHALLENGE / <span id="hud-mode">精准</span></span><span class="play-clock" id="hud-clock">00:00</span></div>
+    <div class="play-mode-name" id="hud-title">精准挑战</div>
+    <div class="play-goal" id="hud-goal"></div>
+    <div class="play-checks">
+      <span class="play-check" id="hud-none">空盘 —</span>
+      <span class="play-check" id="hud-spec">试样 —</span>
+    </div>
+    <div class="play-actions">
+      <button class="btn primary" type="button" id="play-submit">提交成绩</button>
+      <button class="play-quit" type="button" id="play-quit">退出</button>
+    </div>
+    <div class="play-live-note">记满两组后提交；误差越小分越高。</div>`;
+  if (rightScroll) rightScroll.insertBefore(hud, rightScroll.firstChild);
+
+  // 手机抽屉顶部的挑战状态（抽屉打开时也能看到）
+  const sheetHead = document.getElementById("mobile-sheet-head");
+  const sheetChip = document.createElement("span");
+  sheetChip.id = "play-sheet-chip";
+  sheetChip.className = "play-sheet-chip";
+  sheetChip.textContent = "★ 00:00 · 0/2";
+  if (sheetHead) {
+    const collapse = sheetHead.querySelector(".m-sheet-collapse");
+    sheetHead.insertBefore(sheetChip, collapse || null);
+  }
+
+  /* ---------------- 基础 ---------------- */
+  function randomSpec() {
+    const a = ["ring", "cylinder", "dual"];
+    return a[Math.floor(rnd() * a.length)];
+  }
+  function rand(min, max, step) {
+    const n = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(rnd() * n) * step;
+  }
+  function setMode(m) {
+    const tab = document.querySelector(`.mode-tab[data-mode="${m}"]`);
+    if (tab && !tab.classList.contains("active")) tab.click();
+  }
+  function setStep(n) {
+    const p = document.querySelector(`.step-pill[data-step="${n}"]`);
+    if (p && !p.classList.contains("active")) p.click();
+    document.querySelectorAll(".step-pill").forEach((x) => {
+      x.classList.toggle("active", x.dataset.step === String(n));
+    });
+  }
+  function setSlider(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function currentSpecimen() {
+    const badge = document.querySelector("#left-content .sec-card .badge");
+    const t = badge ? badge.textContent : ($("#left-content") ? $("#left-content").textContent : "");
+    if (t.includes("空盘")) return "none";
+    if (t.includes("圆环")) return "ring";
+    if (t.includes("实心")) return "cylinder";
+    if (t.includes("双柱") || t.includes("平行轴")) return "dual";
+    return null;
+  }
+  function countCheck(el) {
+    if (!el) return 0;
+    const m = (el.textContent || "").match(/已记\s*(\d+)\s*次/);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function animateNumber(el, to) {
+    if (!el) return;
+    const t0 = performance.now();
+    const dur = 720;
+    el.textContent = "0";
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(to * eased));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function vibe(v) { try { navigator.vibrate && navigator.vibrate(v); } catch (_) {} }
+
+  function elapsedSec() {
+    return state.active ? (Date.now() - state.start) / 1000 : 0;
+  }
+  function clockNow() {
+    return fmt(elapsedSec());
+  }
+  function checksCount() {
+    return (state.recorded.none ? 1 : 0) + (state.recorded.spec ? 1 : 0);
+  }
+
+  /* ---------------- 面板 ---------------- */
+  function bestText(mode) {
+    const r = rec[mode];
+    if (!r) return "最佳 —";
+    const stars = "★".repeat(r.stars) + "☆".repeat(Math.max(0, 3 - r.stars));
+    return `最佳 ${r.score} 分 · ${stars}`;
+  }
+  function renderPanel() {
+    document.querySelectorAll("[data-best]").forEach((el) => {
+      el.textContent = bestText(el.dataset.best);
+    });
+    const achEl = $("#play-ach");
+    if (achEl) {
+      achEl.innerHTML = Object.entries(ACH).map(([id, a]) =>
+        `<div class="ach ${ach[id] ? "ok" : ""}"><i>${ach[id] ? a.icon : "○"}</i><b>${a.name}</b></div>`
+      ).join("");
+    }
+    const live = $("#play-live");
+    if (live) {
+      live.classList.toggle("on", !!state.active);
+      if (state.active) {
+        $("#play-live-name").textContent = MODES[state.mode].label;
+        $("#play-live-goal").textContent = state.mode === "faults" ? "找出 4 个故障" : `空盘 + ${SPEC[state.specimen].short}`;
+        $("#play-live-clock").textContent = clockNow();
+      }
+    }
+  }
+  function openPanel() {
+    renderPanel();
+    panel.classList.add("open");
+  }
+  function closePanel() { panel.classList.remove("open"); }
+  function openResult() { result.classList.add("open"); }
+  function closeResult() { result.classList.remove("open"); }
+  function unlock(id) {
+    if (!ACH[id] || ach[id]) return;
+    ach[id] = 1;
+    writeJSON(KEY_ACH, ach);
+    toast("成就解锁 · " + ACH[id].name, 2400);
+    renderPanel();
+  }
+
+  /* ---------------- HUD / 视图 ---------------- */
+  function renderHud() {
+    const on = state.active && state.mode !== "faults" && state.mode !== null;
+    hud.classList.toggle("on", on);
+    entry.classList.toggle("on", !!state.active);
+    document.body.classList.toggle("play-on", !!state.active);
+    if (!on) return;
+    $("#hud-mode").textContent = MODES[state.mode].short;
+    $("#hud-title").textContent = MODES[state.mode].label;
+    $("#hud-clock").textContent = clockNow();
+    $("#hud-goal").innerHTML = `随机试样：<b>${SPEC[state.specimen].name}</b><br>测空盘 + ${SPEC[state.specimen].short}，各 1 组。`;
+    const n = $("#hud-none"), s = $("#hud-spec");
+    n.textContent = "空盘 " + (state.recorded.none ? "✓" : "—");
+    n.classList.toggle("ok", state.recorded.none);
+    s.textContent = SPEC[state.specimen].short + " " + (state.recorded.spec ? "✓" : "—");
+    s.classList.toggle("ok", state.recorded.spec);
+    const live = $("#play-live");
+    if (live && live.classList.contains("on")) {
+      $("#play-live-clock").textContent = clockNow();
+    }
+    const sc = $("#play-sheet-chip");
+    if (sc) sc.textContent = "★ " + clockNow() + " · " + checksCount() + "/2";
+  }
+  function peekInfo() {
+    if (!state.active || state.mode === "faults") return null;
+    return {
+      icon: "★",
+      title: MODES[state.mode].short + "挑战",
+      sub: clockNow() + " · " + checksCount() + "/2"
+    };
+  }
+  window.__sxbPlay = { peekInfo, active: () => state.active };
+
+  /* ---------------- 计时 ---------------- */
+  function tick() {
+    if (!state.active) return;
+    renderHud();
+    if (state.timed && !state.finishing && elapsedSec() >= state.limit) {
+      state.finishing = true;
+      if (state.recorded.none && state.recorded.spec) submit(true);
+      else fail("时间到，未完成两组测量。");
+    }
+  }
+  function startTimer() {
+    clearInterval(state.timer);
+    state.start = Date.now();
+    state.timer = setInterval(tick, 500);
+  }
+  function stopTimer() {
+    clearInterval(state.timer);
+    state.timer = 0;
+  }
+
+  /* ---------------- 随机设置 ---------------- */
+  function randomizeGeometry() {
+    const H = rand(480, 660, 10);
+    const D = rand(192, 226, 2);
+    const r = rand(62, 86, 1);
+    const R = rand(82, Math.min(108, Math.floor(D / 2) - 2), 1);
+    const m0 = rand(55, 78, 1) / 100;
+    setSlider("sl-H", H);
+    setSlider("sl-D", D);
+    setSlider("sl-r", r);
+    setSlider("sl-R", R);
+    setSlider("sl-m0", m0);
+  }
+
+  async function setupChallenge(specimen) {
+    setMode("lab");
+    await sleep(380);
+    setStep(5);
+    await sleep(320);
+    click("#s5-clear");
+    await sleep(200);
+    setStep(2);
+    await sleep(320);
+    randomizeGeometry();
+    await sleep(260);
+    setStep(3);
+    await sleep(320);
+    click('[data-spec="none"]');
+    await sleep(200);
+    click("#s3-stop");
+    await sleep(150);
+    setStep(1);
+    await sleep(320);
+    click("#btn-unlevel");
+    await sleep(220);
+  }
+
+  /* ---------------- 开始 / 结束 ---------------- */
+  async function startChallenge(mode) {
+    if (mode === "faults") return startFaults();
+    if (state.active) endActive(false);
+    if (mode !== "precision" && mode !== "speed") return;
+    closePanel();
+    closeResult();
+    document.body.classList.remove("m-coach");
+    state.active = true;
+    state.mode = mode;
+    state.lastMode = mode;
+    state.specimen = randomSpec();
+    state.timed = mode === "speed";
+    state.limit = 180;
+    state.recorded = { none: false, spec: false };
+    state.trials = 0;
+    state.finishing = false;
+    unlock("first");
+    startTimer();
+    renderHud();
+    vibe(14);
+    toast(`${MODES[mode].label} · ${SPEC[state.specimen].name}`, 2200);
+    await setupChallenge(state.specimen);
+    renderHud();
+  }
+
+  function endActive(quiet) {
+    state.active = false;
+    state.finishing = false;
+    stopTimer();
+    renderHud();
+    const live = $("#play-live");
+    if (live) live.classList.remove("on");
+    entry.classList.remove("on");
+    if (!quiet) toast("已退出挑战", 1600);
+  }
+
+  function startFaults() {
+    closePanel();
+    closeResult();
+    endActive(true);
+    document.body.classList.remove("m-coach");
+    setMode("inquiry");
+    setTimeout(() => {
+      const b = document.getElementById("inq-go-faults");
+      if (b) b.click();
+      toast("排错闯关：4 个故障", 2200);
+    }, 420);
+  }
+
+  /* ---------------- 记录动作 ---------------- */
+  document.addEventListener("click", (e) => {
+    const sp = e.target.closest(".step-pill");
+    if (sp) {
+      setTimeout(() => {
+        document.querySelectorAll(".step-pill").forEach((x) => {
+          x.classList.toggle("active", x === sp);
+        });
+      }, 0);
+    }
+    if (!state.active || state.mode === "faults") return;
+    const log = e.target.closest("#s4-log");
+    if (!log) return;
+    const spec = currentSpecimen();
+    const before = countCheck(log);
+    setTimeout(() => {
+      if (!state.active) return;
+      const btn = document.getElementById("s4-log");
+      const after = countCheck(btn);
+      if (after <= before) return;
+      if (spec === "none") {
+        state.recorded.none = true;
+        toast("空盘 10T 已记录", 1700);
+      } else if (spec === state.specimen) {
+        state.recorded.spec = true;
+        state.trials += 1;
+        toast("试样 10T 已记录", 1700);
+      } else {
+        return;
+      }
+      renderHud();
+      // 空盘记完，自动切到随机试样，减少来回找步骤
+      if (state.recorded.none && !state.recorded.spec) {
+        setTimeout(async () => {
+          if (!state.active || state.recorded.spec) return;
+          setStep(3);
+          await sleep(360);
+          const specBtn = document.querySelector(`[data-spec="${state.specimen}"]`);
+          if (specBtn) specBtn.click();
+          await sleep(280);
+          setStep(4);
+          toast(`空盘已记 · 换上${SPEC[state.specimen].short}`, 2000);
+        }, 900);
+      }
+    }, 650);
+  }, true);
+
+  /* ---------------- 提交 / 评分 ---------------- */
+  async function submit(auto) {
+    if (!state.active || state.finishing) return;
+    if (!state.recorded.none || !state.recorded.spec) {
+      toast("还差：空盘和试样各 1 组 10T", 2200);
+      return;
+    }
+    state.finishing = true;
+    const elapsed = elapsedSec();
+    setMode("lab");
+    await sleep(220);
+    setStep(5);
+    await sleep(360);
+    click("#s5-open-report");
+    await sleep(700);
+    const target = SPEC[state.specimen].report;
+    const row = Array.from(document.querySelectorAll("#report-body tbody tr"))
+      .find((tr) => tr.textContent.includes(target));
+    let data = null;
+    if (row) {
+      const cells = Array.from(row.querySelectorAll("td")).map((td) => td.textContent.trim());
+      if (cells[5] && cells[5] !== "—" && cells[7] && cells[7] !== "—") {
+        data = { jm: cells[5], jt: cells[6], err: cells[7], e: parseFloat(cells[7]) / 100 };
+      }
+    }
+    if (document.getElementById("modal-report")) {
+      const close = document.getElementById("close-report");
+      if (close && document.querySelector("#modal-report.open")) close.click();
+    }
+    if (!data || !isFinite(data.e)) {
+      state.finishing = false;
+      toast("报告里还没有试样数据，先完成两组测量", 2400);
+      return;
+    }
+    finishSuccess(data, elapsed, !!auto);
+  }
+
+  function finishSuccess(data, elapsed, timedOut) {
+    const e = data.e;
+    const stars = e <= 0.005 ? 3 : e <= 0.01 ? 2 : e <= 0.02 ? 1 : 0;
+    const acc = Math.round(1000 * Math.max(0, 1 - e / 0.02));
+    const timeBonus = state.timed ? Math.round(300 * Math.max(0, 1 - Math.min(elapsed, state.limit) / state.limit)) : 0;
+    const trialBonus = Math.min(60, Math.max(0, state.trials - 1) * 30);
+    const score = Math.max(0, acc + timeBonus + trialBonus);
+    const best = rec[state.mode] || null;
+    const isBest = !best || score > best.score;
+    if (isBest) {
+      rec[state.mode] = { score, stars, error: data.err, time: Math.round(elapsed) };
+      writeJSON(KEY_REC, rec);
+    }
+    // 成就
+    if (e <= 0.01) unlock("precise");
+    if (stars === 3) unlock("perfect");
+    if (state.timed && elapsed <= 120) unlock("speed");
+    if (stars === 3 && e <= 0.005) unlock("perfect");
+    if (state.specimen && !seenSpecs.includes(state.specimen)) {
+      seenSpecs.push(state.specimen);
+      writeJSON(KEY_SPEC, seenSpecs);
+      if (seenSpecs.length >= 3) unlock("collector");
+    }
+    endActive(true);
+    $("#pr-kicker").textContent = "RESULT / " + MODES[state.mode].label;
+    $("#pr-title").textContent = timedOut ? "时间到 · 已结算" : MODES[state.mode].label + "完成";
+    $("#pr-sub").textContent = timedOut ? "3:00 到，按已记录成绩结算。" : "误差越小，分数越高。";
+    animateNumber($("#pr-score"), score);
+    document.querySelectorAll("#pr-stars i").forEach((s, i) => s.classList.toggle("on", i < stars));
+    $("#pr-grid").innerHTML = `
+      <div class="pr-item"><i>J 实测</i><b>${data.jm}</b></div>
+      <div class="pr-item"><i>J 理论</i><b>${data.jt}</b></div>
+      <div class="pr-item"><i>相对误差</i><b>${data.err}</b></div>
+      <div class="pr-item"><i>用时 / 记录</i><b>${fmt(elapsed)} · ${state.trials} 组</b></div>`;
+    $("#pr-best").textContent = isBest ? "NEW BEST / 新纪录" : `最佳 ${rec[state.mode] ? rec[state.mode].score : score} 分`;
+    openResult();
+    vibe(stars === 3 ? [20, 40, 20] : 22);
+    if (stars === 3) {
+      confetti.classList.add("on");
+      setTimeout(() => confetti.classList.remove("on"), 3200);
+    }
+    renderPanel();
+  }
+
+  function fail(msg) {
+    state.finishing = true;
+    const elapsed = elapsedSec();
+    endActive(true);
+    $("#pr-kicker").textContent = "RESULT / INCOMPLETE";
+    $("#pr-title").textContent = "未完成";
+    $("#pr-sub").textContent = msg;
+    $("#pr-score").textContent = "0";
+    document.querySelectorAll("#pr-stars i").forEach((s) => s.classList.remove("on"));
+    $("#pr-grid").innerHTML = `
+      <div class="pr-item"><i>用时</i><b>${fmt(elapsed)}</b></div>
+      <div class="pr-item"><i>空盘</i><b>${state.recorded.none ? "已记录" : "缺"}</b></div>
+      <div class="pr-item"><i>试样</i><b>${state.recorded.spec ? "已记录" : "缺"}</b></div>
+      <div class="pr-item"><i>提示</i><b>再试一局</b></div>`;
+    $("#pr-best").textContent = "";
+    openResult();
+    vibe(30);
+  }
+
+  /* ---------------- 事件 ---------------- */
+  if (entry) entry.addEventListener("click", () => { closePanel(); openPanel(); });
+  $("#play-close").addEventListener("click", closePanel);
+  panel.addEventListener("click", (e) => { if (e.target === panel) closePanel(); });
+  $("#play-free").addEventListener("click", closePanel);
+  $("#play-live-submit").addEventListener("click", () => submit(false));
+  $("#play-live-quit").addEventListener("click", () => { endActive(false); closePanel(); });
+  panel.querySelectorAll("[data-mode]").forEach((b) => {
+    b.addEventListener("click", () => startChallenge(b.dataset.mode));
+  });
+  $("#play-submit").addEventListener("click", () => submit(false));
+  $("#play-quit").addEventListener("click", () => { endActive(false); });
+  $("#pr-again").addEventListener("click", () => {
+    const m = state.lastMode || "precision";
+    closeResult();
+    startChallenge(m);
+  });
+  $("#pr-free").addEventListener("click", () => { closeResult(); endActive(true); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (result.classList.contains("open")) { closeResult(); endActive(true); }
+    else if (panel.classList.contains("open")) closePanel();
+  });
+
+  // 玩家自然打开报告时，直接结算（比找提交按钮更顺）
+  const reportEl = document.getElementById("modal-report");
+  if (reportEl) {
+    new MutationObserver(() => {
+      if (!state.active || state.finishing) return;
+      if (!reportEl.classList.contains("open")) return;
+      if (state.recorded.none && state.recorded.spec) submit(false);
+      else toast("报告已打开，但还缺一组 10T；补测后再看报告", 2400);
+    }).observe(reportEl, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  // 排错关成就：任何时候 4 关全过都算
+  setInterval(() => {
+    if (ach.faultmaster) return;
+    const solved = document.querySelectorAll("[data-fidx]").length
+      ? Array.from(document.querySelectorAll("[data-fidx]")).filter((b) => (b.textContent || "").includes("✓")).length
+      : 0;
+    if (solved >= 4) unlock("faultmaster");
+  }, 1200);
+
+  renderPanel();
 })();
 </script>
 </body>
