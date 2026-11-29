@@ -7631,14 +7631,14 @@ three/build/three.module.js:
       $("#play-live-clock").textContent = clockNow();
     }
     const sc = $("#play-sheet-chip");
-    if (sc) sc.textContent = "★ " + clockNow() + " · " + checksCount() + "/2";
+    if (sc) sc.textContent = "★ " + clockNow() + " · " + SPEC[state.specimen].short + " " + checksCount() + "/2";
   }
   function peekInfo() {
     if (!state.active || state.mode === "faults") return null;
     return {
       icon: "★",
       title: MODES[state.mode].short + "挑战",
-      sub: clockNow() + " · " + checksCount() + "/2"
+      sub: clockNow() + " · " + SPEC[state.specimen].short + " " + checksCount() + "/2"
     };
   }
   window.__sxbPlay = { peekInfo, active: () => state.active };
